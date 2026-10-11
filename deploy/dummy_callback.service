@@ -1,0 +1,16 @@
+[Unit]
+Description=dummy_callback — HTTP request inspector (gunlinux.ru /callback upstream)
+Documentation=file:///home/loki/projects/dummy_callback/README.md
+After=network.target
+
+[Service]
+User=loki
+Group=loki
+WorkingDirectory=/home/loki/projects/dummy_callback
+Environment="PATH=/usr/local/bin:/usr/bin:/bin:/home/loki/.local/bin"
+ExecStart=/home/loki/.local/bin/uv run gunicorn --bind 127.0.0.1:6019 --workers 2 --access-logfile - --error-logfile - "app.debug_app:create_app()"
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
