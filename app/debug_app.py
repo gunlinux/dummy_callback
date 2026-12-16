@@ -1,6 +1,7 @@
 import os
 
 import sentry_sdk
+from sentry_sdk.integrations.logging import LoggingIntegration
 from flask import Flask, request, jsonify
 from werkzeug.exceptions import UnsupportedMediaType
 import logging
@@ -9,7 +10,16 @@ import logging
 def create_app():
     dsn = os.getenv("SENTRY_DSN")
     if dsn:
-        sentry_sdk.init(dsn=dsn, environment=os.getenv("ENVIRONMENT", "production"))
+        sentry_sdk.init(
+            dsn=dsn,
+            environment=os.getenv("ENVIRONMENT", "production"),
+            integrations=[
+                LoggingIntegration(
+                    level=logging.INFO,
+                    event_level=logging.WARNING,
+                ),
+            ],
+        )
 
     app = Flask(__name__)
 
