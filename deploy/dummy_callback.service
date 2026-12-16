@@ -1,16 +1,24 @@
 [Unit]
-Description=dummy_callback — HTTP request inspector (gunlinux.ru /callback upstream)
+Description=dummy_callback — HTTP request inspector (gunlinuxloki/dummy_callback)
 Documentation=file:///home/loki/projects/dummy_callback/README.md
-After=network.target
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
 
 [Service]
 User=loki
 Group=loki
-WorkingDirectory=/home/loki/projects/dummy_callback
-Environment="PATH=/usr/local/bin:/usr/bin:/bin:/home/loki/.local/bin"
-ExecStart=/home/loki/.local/bin/uv run gunicorn --bind 127.0.0.1:6019 --workers 2 --access-logfile - --error-logfile - "app.debug_app:create_app()"
+
+ExecStartPre=-/usr/bin/docker rm -f dummy_callback
+ExecStartPre=/usr/bin/docker pull gunlinuxloki/dummy_callback:@IMAGE_TAG@
+ExecStart=/usr/bin/docker run --rm --name dummy_callback \
+  --network host \
+  --env-file /home/loki/projects/dummy_callback/.env \
+  gunlinuxloki/dummy_callback:@IMAGE_TAG@
+ExecStop=/usr/bin/docker stop dummy_callback
 Restart=on-failure
 RestartSec=3
+SyslogIdentifier=dummy_callback
 
 [Install]
 WantedBy=multi-user.target
