@@ -27,6 +27,10 @@ def create_app():
     logging.basicConfig(level=logging.DEBUG)
     logger = logging.getLogger(__name__)
 
+    @app.route("/health", methods=["GET"])
+    def health():
+        return jsonify({"status": "ok"})
+
     @app.route(
         "/",
         defaults={"path": ""},
